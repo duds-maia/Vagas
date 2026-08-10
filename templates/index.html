@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Chatbot de Vagas — Emprego & Freelance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="logo">🤖</div>
+            <h1>Chatbot de Vagas</h1>
+            <p class="subtitle">Busca inteligente de emprego e freelance com IA</p>
+
+            <div class="status-bar">
+                <div class="status-item" id="statusOllama">
+                    <span class="status-dot"></span>
+                    <span>Ollama</span>
+                </div>
+                <div class="status-item" id="statusGroq">
+                    <span class="status-dot"></span>
+                    <span>Groq API</span>
+                </div>
+                <div class="status-item ia-ativa" id="statusAtiva">
+                    <span>IA: <strong id="iaAtivaText">Detectando...</strong></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="emprego" onclick="switchTab('emprego')">
+                <span class="tab-icon">💼</span>
+                <span class="tab-label">Vagas de Emprego</span>
+                <span class="tab-sites">LinkedIn, Gupy, GeekHunter, Programathor, Trampos, Revelo, APInfo, VagasPraJr</span>
+            </button>
+            <button class="tab-btn" data-tab="freela" onclick="switchTab('freela')">
+                <span class="tab-icon">💻</span>
+                <span class="tab-label">Projetos Freelance</span>
+                <span class="tab-sites">Workana, 99Freelas, Upwork, Freelancer, Fiverr</span>
+            </button>
+        </div>
+
+        <!-- FORMULÁRIO -->
+        <section class="search-card">
+            <form id="searchForm">
+                <input type="hidden" id="categoria" value="emprego">
+
+                <div class="form-group">
+                    <label for="cargo" id="labelCargo">📌 Qual cargo você procura?</label>
+                    <input type="text" id="cargo" name="cargo" placeholder="ex: backend python, frontend react" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="local">📍 Local / Regime</label>
+                        <input type="text" id="local" name="local" placeholder="ex: remoto" value="remoto">
+                    </div>
+                    <div class="form-group">
+                        <label for="criterios">🎯 Critérios</label>
+                        <input type="text" id="criterios" name="criterios" placeholder="ex: salário acima de 8k, CLT">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="selectIA">🧠 Preferência de IA</label>
+                        <select id="selectIA">
+                            <option value="auto">🔄 Automático (melhor disponível)</option>
+                            <option value="ollama">🖥️ Ollama (local — mais rápido)</option>
+                            <option value="groq">☁️ Groq API (online — sempre disponível)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary" id="btnBuscar">
+                        <span class="btn-icon">🔍</span>
+                        <span class="btn-text">Buscar</span>
+                        <div class="spinner hidden" id="spinner"></div>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- RESULTADO -->
+        <section class="result-card hidden" id="resultCard">
+            <div class="result-header">
+                <h2>📋 Resultado da Análise</h2>
+                <div class="result-meta">
+                    <span class="badge" id="resultBadge"></span>
+                    <span class="ia-badge" id="iaBadge"></span>
+                </div>
+            </div>
+            <div class="result-content" id="resultContent"></div>
+        </section>
+
+        <!-- VAGAS BRUTAS -->
+        <section class="raw-card hidden" id="rawCard">
+            <h3>📄 Resultados Brutos da Busca</h3>
+            <div class="raw-list" id="rawList"></div>
+        </section>
+
+        <!-- HISTÓRICO -->
+        <section class="history-card">
+            <div class="history-header">
+                <h2>📁 Histórico de Buscas</h2>
+                <div class="history-filters">
+                    <button class="filter-btn active" data-filter="todos" onclick="filterHistory('todos')">Todos</button>
+                    <button class="filter-btn" data-filter="emprego" onclick="filterHistory('emprego')">💼 Emprego</button>
+                    <button class="filter-btn" data-filter="freela" onclick="filterHistory('freela')">💻 Freelance</button>
+                    <button class="btn-ghost" id="btnAtualizarHistorico">🔄</button>
+                </div>
+            </div>
+            <div class="history-list" id="historyList">
+                <p class="empty-state">Carregando histórico...</p>
+            </div>
+        </section>
+
+        <!-- MODAL -->
+        <div class="modal hidden" id="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>📄 Detalhes da Busca</h3>
+                    <button class="btn-close" id="btnCloseModal">&times;</button>
+                </div>
+                <div class="modal-body" id="modalBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
